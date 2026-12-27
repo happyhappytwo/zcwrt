@@ -71,6 +71,25 @@ if grep -qxF 'CONFIG_PACKAGE_luci-app-unblockmusic_INCLUDE_UnblockNeteaseMusic_N
     fi
 fi
 
+# 校验 istore 链路是否被 defconfig 真正选中
+if grep -qxF 'CONFIG_PACKAGE_luci-app-istorex=y' "$CONFIG_FILE"; then
+    ISTORE_MISSING=()
+    for sym in CONFIG_PACKAGE_luci-app-istorex CONFIG_PACKAGE_luci-app-store \
+               CONFIG_PACKAGE_luci-app-quickstart CONFIG_PACKAGE_quickstart \
+               CONFIG_PACKAGE_luci-lib-taskd CONFIG_PACKAGE_luci-lib-xterm \
+               CONFIG_PACKAGE_taskd; do
+        grep -qxF "$sym=y" .config || ISTORE_MISSING+=("$sym")
+    done
+    if ((${#ISTORE_MISSING[@]})); then
+        echo "ERROR: 以下 istore 配置未被 defconfig 选中: ${ISTORE_MISSING[*]}"
+        for sym in "${ISTORE_MISSING[@]}"; do
+            echo "--- ${sym#CONFIG_}"
+            awk -v s="${sym#CONFIG_}" '$1=="config"&&$2==s{f=1;print;next} f&&$1=="config"{exit} f' tmp/.config-package.in | head -20
+        done
+        exit 1
+    fi
+fi
+
 
 if [[ $Build_Mod == "debug" ]]; then
     exit 0

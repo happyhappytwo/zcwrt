@@ -117,9 +117,6 @@ remove_unwanted_packages() {
    #     \rm -rf ./feeds/small8/$pkg
    # done
 
-    if [[ -d ./package/istore ]]; then
-        \rm -rf ./package/istore
-    fi
 }
 
 update_golang() {
