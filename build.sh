@@ -57,11 +57,12 @@ cd "$BASE_PATH/$BUILD_DIR"
 make defconfig
 
 # 校验解锁插件是否被 defconfig 真正选中，避免出现"构建成功但没有该功能"
-if grep -qxF 'CONFIG_PACKAGE_luci-app-unblockmusic_INCLUDE_UnblockNeteaseMusic_Go=y' "$CONFIG_FILE"; then
+if grep -qxF 'CONFIG_PACKAGE_luci-app-unblockmusic_INCLUDE_UnblockNeteaseMusic_NodeJS=y' "$CONFIG_FILE"; then
     UNBLOCK_MISSING=()
     for sym in CONFIG_PACKAGE_luci-app-unblockmusic \
-               CONFIG_PACKAGE_luci-app-unblockmusic_INCLUDE_UnblockNeteaseMusic_Go \
-               CONFIG_PACKAGE_UnblockNeteaseMusic-Go; do
+               CONFIG_PACKAGE_luci-app-unblockmusic_INCLUDE_UnblockNeteaseMusic_NodeJS \
+               CONFIG_PACKAGE_UnblockNeteaseMusic \
+               CONFIG_PACKAGE_node; do
         grep -qxF "$sym=y" .config || UNBLOCK_MISSING+=("$sym")
     done
     if ((${#UNBLOCK_MISSING[@]})); then
